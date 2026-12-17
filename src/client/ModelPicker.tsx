@@ -140,7 +140,9 @@ export function ModelPicker({
   const placePopover = (node: HTMLElement) => {
     const rect = trigger.current?.getBoundingClientRect()
     if (!rect) return
-    const measured = node.getBoundingClientRect().width || parseFloat(getComputedStyle(node).width) || 244
+    // offsetWidth is the layout width. The opening scale transform shrinks
+    // getBoundingClientRect(), which would shift the fixed left edge on every open.
+    const measured = node.offsetWidth || parseFloat(getComputedStyle(node).width) || 244
     const width = Math.min(measured, window.innerWidth - 16)
     node.style.left = `${Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8)}px`
     node.style.bottom = `${window.innerHeight - rect.top + 8}px`

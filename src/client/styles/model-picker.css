@@ -3,7 +3,11 @@
   position: relative;
   max-width: 240px;
   width: max-content;
+  line-height: 1.55;
   --rsm-muted: var(--dsw-alias-interactive-bg-hover);
+  /* Harness' "樱粉" accent from the reference screenshots. */
+  --rsm-accent: #ec72ad;
+  --rsm-accent-ink: color-mix(in srgb, var(--rsm-accent) 82%, #000);
 }
 .rsm-root,
 .rsm-root *,
@@ -110,6 +114,7 @@
 }
 .rsm-root > .model-popover > .sg-card[data-color="dark"] {
   background: rgba(28, 30, 40, 0.72);
+  --rsm-accent-ink: color-mix(in srgb, var(--rsm-accent) 88%, #fff);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 0 0 1px rgba(255, 255, 255, 0.07),
@@ -274,7 +279,7 @@
 .rsm-root .sg-option:hover,
 .rsm-root .sg-option:focus-visible { background: transparent; outline: none; }
 .rsm-root .sg-option:focus-visible {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rsm-accent) 55%, transparent);
 }
 .rsm-root .sg-option[aria-pressed="true"] { font-weight: 560; }
 .rsm-root .sg-option:active { scale: 0.985; }
@@ -339,7 +344,7 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
-  color: var(--dsw-alias-brand-primary);
+  color: var(--rsm-accent-ink);
   font-variant-numeric: tabular-nums;
   animation: rsm-effort-appear 180ms ease-out;
 }
@@ -381,9 +386,17 @@
   overflow: hidden;
   border-radius: 20px;
   background: var(--bed);
+  container-type: inline-size;
 }
-.rsm-root .effort-paint { position: relative; width: var(--x); height: 100%; overflow: hidden; }
+.rsm-root .effort-paint { position: relative; width: calc(100% - 12px); height: 100%; overflow: hidden; }
 .rsm-root .effort-paint > div { position: relative; height: 100%; width: 222px; overflow: hidden; }
+.rsm-root .effort-cover {
+  position: absolute;
+  inset: 0;
+  background: var(--bed);
+  pointer-events: none;
+  will-change: transform;
+}
 
 .rsm-root .effort-tick {
   position: absolute;
@@ -399,11 +412,20 @@
   background: #ffffffd6;
   box-shadow: 0 0 0 1px #ffffff55;
 }
+.rsm-root .effort-knob-track {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: calc(100% - 24px);
+  height: 23px;
+  pointer-events: none;
+  will-change: transform;
+}
 .rsm-root .effort-knob {
   position: absolute;
   top: 50%;
-  left: var(--x);
-  translate: -50% -50%;
+  left: 0;
+  transform: translate3d(-50%, -50%, 0);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -414,13 +436,11 @@
 }
 .rsm-root .effort-knob-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .rsm-root .effort-slider:not([data-disabled="true"]):hover .effort-knob { scale: 1.06; }
-.rsm-root .effort-slider[data-down="true"] .effort-knob { scale: 1.1; translate: -50% -50%; }
+.rsm-root .effort-slider[data-down="true"] .effort-knob { scale: 1.1; }
 
 /* Parallax layers advance only at the highest active tier. */
 .rsm-root .effort-parallax-far,
 .rsm-root .effort-parallax-near { position: absolute; inset: 0; will-change: transform; }
-.rsm-root .effort-parallax-far { transform: translate3d(calc(-10px * var(--ratio)), 0, 0); }
-.rsm-root .effort-parallax-near { transform: translate3d(calc(-24px * var(--ratio)), 0, 0); }
 .rsm-root .effort-strip {
   position: absolute;
   top: 0;
@@ -429,6 +449,7 @@
   height: 21px;
   will-change: transform;
 }
+.rsm-root .effort-strip-art { display: block; width: 100%; height: 100%; }
 .rsm-root .effort-drift-far { animation: rsm-train-flow var(--dur-far) linear infinite; animation-play-state: paused; }
 .rsm-root .effort-drift-near { animation: rsm-train-flow var(--dur-near) linear infinite; animation-play-state: paused; }
 .rsm-root .effort-drift-stars-far { animation: rsm-train-flow var(--dur-stars-far) linear infinite; animation-play-state: paused; }
@@ -446,23 +467,24 @@
   position: absolute;
   background: #ffffff;
   border-radius: 50%;
+  opacity: 0.62;
+  box-shadow: 0 0 3px rgba(255, 252, 232, 0.7);
+}
+/* One quarter of the stars twinkle. Animating all 78 star layers separately
+   costs more than the rest of the slider combined on the Electron renderer. */
+.rsm-root .effort-horizon em:nth-child(4n+1) {
   animation: rsm-twinkle 2.2s ease-in-out infinite alternate;
 }
 @keyframes rsm-twinkle {
-  from { opacity: calc(0.14 + 0.14 * var(--ratio)); }
-  to { opacity: calc(0.36 + 0.64 * var(--ratio)); box-shadow: 0 0 4px rgba(255, 252, 232, calc(0.25 + 0.75 * var(--ratio))); }
+  from { opacity: 0.28; }
+  to { opacity: 1; }
+}
+/* Do not compete with the pointer while a drag is being painted. Both resume
+   as soon as the pointer is released. */
+.rsm-root .effort[data-drag="true"] :is(.effort-drift-far, .effort-drift-near, .effort-drift-stars-far, .effort-drift-stars-near, .effort-horizon em) {
+  animation-play-state: paused;
 }
 .rsm-root .effort[data-sky="night"] .effort-paint { background: linear-gradient(180deg, #32467c, #7e7bb0 92%); }
-.rsm-root .effort[data-sky="night"] .effort-horizon {
-  background:
-    radial-gradient(circle at calc(12px + 198px * var(--ratio)) 50%, rgba(255, 243, 198, calc(0.08 + 0.24 * var(--ratio))), transparent 42%),
-    linear-gradient(180deg, rgba(10, 14, 52, calc(0.28 + 0.72 * var(--ratio))), rgba(44, 34, 108, calc(0.25 + 0.72 * var(--ratio))));
-}
-.rsm-root .effort[data-sky="night"] .effort-knob {
-  box-shadow:
-    0 2px 6px rgba(10, 16, 44, 0.34),
-    0 0 calc(2px + 11px * var(--ratio)) rgba(255, 240, 186, calc(0.06 + 0.48 * var(--ratio)));
-}
 
 /* Day: blue morning fading into golden hour, with drifting cloud banks. */
 .rsm-root .effort[data-sky="day"] .effort-paint {
@@ -471,16 +493,10 @@
 .rsm-root .effort-golden-hour .effort-golden-wash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at calc(16px + 190px * var(--ratio)) 52%, rgba(255, 232, 162, calc(0.32 + 0.52 * var(--ratio))), transparent 55%);
 }
-.rsm-root .effort-cloud-far { opacity: calc(0.68 - 0.18 * var(--ratio)); }
-.rsm-root .effort-cloud-near { opacity: calc(0.88 - 0.14 * var(--ratio)); top: 2px; }
+.rsm-root .effort-cloud-near { top: 2px; }
 .rsm-root .effort[data-sky="day"] .effort-knob {
   background: radial-gradient(circle at 50% 50%, #ffe694 0%, #fff4cc 36%, #ffffff 74%, #f8f9fc 100%);
-  box-shadow:
-    0 2px 6px rgba(28, 48, 86, 0.2),
-    0 0 0 0.5px rgba(28, 48, 86, 0.08),
-    0 0 calc(3px + 6px * var(--ratio)) rgba(255, 214, 112, calc(0.2 + 0.42 * var(--ratio)));
 }
 
 /* Settings row, following the appearance segmented control in the reference. */
@@ -499,7 +515,10 @@
   font-size: 14px;
   font-weight: 400;
   line-height: 22px;
+  --rsm-accent: #ec72ad;
+  --rsm-accent-ink: color-mix(in srgb, var(--rsm-accent) 82%, #000);
 }
+.rsm-settingRow[data-color="dark"] { --rsm-accent-ink: color-mix(in srgb, var(--rsm-accent) 88%, #fff); }
 .rsm-settingTitle { min-width: 0; }
 .rsm-segmented {
   display: flex;
@@ -543,7 +562,7 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 26%);
 }
 .rsm-segmentedOption:has(input:focus-visible) {
-  outline: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 70%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--rsm-accent) 70%, transparent);
   outline-offset: 2px;
 }
 
