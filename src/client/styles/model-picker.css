@@ -1,0 +1,561 @@
+.rsm-root {
+  min-width: 0;
+  position: relative;
+  max-width: 240px;
+  width: max-content;
+  --rsm-muted: var(--dsw-alias-interactive-bg-hover);
+}
+.rsm-root,
+.rsm-root *,
+.rsm-settingRow,
+.rsm-settingRow * {
+  box-sizing: border-box;
+  corner-shape: round;
+}
+
+.rsm-root .sg-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 240px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background 140ms, color 140ms;
+  width: 100%;
+  min-width: 0;
+}
+.rsm-root .sg-trigger:hover:not(:disabled),
+.rsm-root .sg-trigger[aria-expanded="true"] {
+  background: var(--rsm-muted);
+  color: var(--dsw-alias-label-primary);
+}
+.rsm-root .sg-trigger:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rsm-root .sg-trigger:disabled .sg-triggerLabel {
+  color: var(--dsw-alias-label-tertiary);
+}
+.rsm-root .sg-triggerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+  font-weight: 400;
+}
+.rsm-root .sg-triggerEffort {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}
+
+.rsm-root > .model-popover {
+  position: fixed;
+  inset: auto;
+  width: min(244px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  transform: translateY(4px) scale(.97);
+  transform-origin: bottom right;
+  transition: opacity 105ms cubic-bezier(0.4, 0, 1, 1),
+    transform 110ms cubic-bezier(0.4, 0, 1, 1),
+    display 110ms allow-discrete,
+    overlay 110ms allow-discrete;
+}
+.rsm-root > .model-popover:popover-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 145ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 165ms cubic-bezier(0.16, 1, 0.3, 1),
+    display 165ms allow-discrete,
+    overlay 165ms allow-discrete;
+}
+@starting-style {
+  .rsm-root > .model-popover:popover-open {
+    opacity: 0;
+    transform: translateY(4px) scale(.97);
+  }
+}
+
+/* iOS-style frosted glass card, on the native top layer so the docked composer never clips it. */
+.rsm-root > .model-popover > .sg-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.73);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    0 14px 36px -8px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.06),
+    0 0 0 0.5px rgba(15, 23, 42, 0.09);
+  color: var(--dsw-alias-label-primary);
+}
+.rsm-root > .model-popover > .sg-card[data-color="dark"] {
+  background: rgba(28, 30, 40, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 16px 40px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(0, 0, 0, 0.4);
+}
+
+.rsm-root .sg-menu { position: relative; padding: 0; }
+.rsm-root .rsm-status,
+.rsm-root .rsm-empty {
+  margin: 0;
+  padding: 7px 11px 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.rsm-root .rsm-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 5px 2px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.rsm-root .rsm-retry {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.rsm-root .rsm-retry:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.rsm-root .sg-modelView { padding: 6px 5px 5px; }
+.rsm-root .sg-listWrap { position: relative; display: flex; flex-direction: column; }
+.rsm-root .sg-listViewport { position: relative; overflow: hidden; }
+.rsm-root .sg-groups {
+  position: relative;
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+  touch-action: none;
+}
+.rsm-root .sg-groups::-webkit-scrollbar { width: 6px; }
+.rsm-root .sg-groups::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 99px;
+  background-clip: padding-box;
+}
+.rsm-root .sg-groups:hover::-webkit-scrollbar-thumb {
+  background-color: var(--dsh-scrollbar-thumb, var(--dsw-alias-scrollbar-bg-l2, rgb(120 120 130 / 38%)));
+}
+
+/* Hover-follow glass highlight, aligned inside the scrolling list so it never covers the scrollbar. */
+.rsm-root .sg-groups::after {
+  content: '';
+  position: absolute;
+  inset: 0 2px auto;
+  height: var(--hover-h, 29px);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.045);
+  translate: 0 var(--hover, 0px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: translate 150ms cubic-bezier(0.16, 0.96, 0.3, 1), opacity 120ms;
+}
+.rsm-root .sg-card[data-color="dark"] .sg-groups::after {
+  background: rgba(255, 255, 255, 0.065);
+}
+.rsm-root .sg-listWrap[data-over="true"]:not([data-held="true"]) .sg-groups::after { opacity: 1; }
+
+/* Feather the scrolled edge rather than pinning an opaque sticky box. */
+.rsm-root .sg-groups[data-top="false"][data-bottom="false"] {
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.rsm-root .sg-groups[data-top="true"][data-bottom="false"] {
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent);
+}
+.rsm-root .sg-groups[data-top="false"][data-bottom="true"] {
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 100%);
+}
+
+/* Sliding selection pill. Sky is an independent decoration choice; glass still follows app theme. */
+.rsm-root .sg-groups[data-has-chosen="true"]::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px auto;
+  height: var(--chosen-h, 29px);
+  translate: 0 var(--chosen, 0px);
+  border-radius: 9px;
+  z-index: 1;
+  pointer-events: none;
+}
+.rsm-root .sg-card[data-color="light"][data-sky="day"] .sg-groups[data-has-chosen="true"]::before {
+  background: linear-gradient(102deg, rgba(104, 158, 240, 0.16) 0%, rgba(153, 201, 250, 0.15) 54%, rgba(255, 218, 148, 0.28) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 3px rgba(32, 64, 118, 0.06);
+}
+.rsm-root .sg-card[data-color="light"][data-sky="night"] .sg-groups[data-has-chosen="true"]::before {
+  background: linear-gradient(105deg, rgba(46, 68, 148, 0.16) 0%, rgba(92, 72, 168, 0.15) 68%, rgba(242, 214, 140, 0.2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 3px rgba(24, 34, 84, 0.08);
+}
+.rsm-root .sg-card[data-color="dark"][data-sky="night"] .sg-groups[data-has-chosen="true"]::before {
+  background: linear-gradient(105deg, rgba(54, 82, 168, 0.36) 0%, rgba(106, 86, 188, 0.34) 68%, rgba(255, 236, 178, 0.16) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+.rsm-root .sg-card[data-color="dark"][data-sky="day"] .sg-groups[data-has-chosen="true"]::before {
+  background: linear-gradient(102deg, rgba(84, 148, 240, 0.28) 0%, rgba(132, 188, 250, 0.22) 54%, rgba(255, 214, 138, 0.24) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+.rsm-root .sg-listWrap[data-ready="true"] .sg-groups::before {
+  transition: translate 240ms cubic-bezier(0.18, 0.98, 0.3, 1.07), height 180ms;
+}
+
+.rsm-root .sg-group + .sg-group {
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+}
+.rsm-root .sg-groupTitle {
+  margin: 0;
+  padding: 2px 9px 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.rsm-root .sg-groupItems { display: flex; flex-direction: column; gap: 1px; }
+.rsm-root .sg-option {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 29px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 20px;
+  scroll-margin-top: 24px;
+  transition: color 140ms, scale 140ms;
+}
+.rsm-root .sg-option:hover,
+.rsm-root .sg-option:focus-visible { background: transparent; outline: none; }
+.rsm-root .sg-option:focus-visible {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);
+}
+.rsm-root .sg-option[aria-pressed="true"] { font-weight: 560; }
+.rsm-root .sg-option:active { scale: 0.985; }
+.rsm-root .sg-option:disabled { cursor: default; opacity: 0.55; }
+.rsm-root .sg-option:disabled:active { scale: 1; }
+.rsm-root .sg-modelName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rsm-root .sg-check {
+  flex: none;
+  display: inline-flex;
+  color: var(--dsw-alias-label-primary);
+  pointer-events: none;
+}
+.rsm-root .sg-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: rsm-draw-check 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes rsm-draw-check {
+  from { stroke-dashoffset: 24; opacity: 0.3; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* =========================================================
+   Celestial Effort Slider (Night = N1, Day = T4+K4, Brisk Flow)
+   ========================================================= */
+.rsm-root .sg-effortDivider {
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary) 7.5%, transparent);
+}
+.rsm-root .effort {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  --bed: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+  --dur-near: 4.2s;
+  --dur-far: 8.4s;
+  --dur-stars-near: 6.8s;
+  --dur-stars-far: 13s;
+}
+.rsm-root .effort-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 16px;
+  padding: 0 2px;
+}
+.rsm-root .effort-caption {
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.rsm-root .effort-title {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--dsw-alias-brand-primary);
+  font-variant-numeric: tabular-nums;
+  animation: rsm-effort-appear 180ms ease-out;
+}
+@keyframes rsm-effort-appear {
+  from { opacity: 0.2; translate: 0 2px; }
+}
+.rsm-root .effort[data-kbd="true"]:has(input:focus-visible) .effort-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rsm-root .effort-slider {
+  position: relative;
+  display: block;
+  height: 30px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.rsm-root .effort-slider[data-down="true"] { cursor: grabbing; }
+.rsm-root .effort-slider[data-disabled="true"] { opacity: 0.45; cursor: default; }
+.rsm-root .effort[data-locked="true"] .effort-slider[data-disabled="true"] { opacity: 0.92; }
+.rsm-root .effort-slider input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.rsm-root .effort-slider > * { pointer-events: none; }
+
+.rsm-root .effort-lane {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 21px;
+  translate: 0 -50%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bed);
+}
+.rsm-root .effort-paint { position: relative; width: var(--x); height: 100%; overflow: hidden; }
+.rsm-root .effort-paint > div { position: relative; height: 100%; width: 222px; overflow: hidden; }
+
+.rsm-root .effort-tick {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 25%, transparent);
+  transition: background 140ms;
+}
+.rsm-root .effort-tick[data-past="true"] {
+  background: #ffffffd6;
+  box-shadow: 0 0 0 1px #ffffff55;
+}
+.rsm-root .effort-knob {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  background: transparent;
+  transition: scale 180ms cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 200ms;
+}
+.rsm-root .effort-knob-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rsm-root .effort-slider:not([data-disabled="true"]):hover .effort-knob { scale: 1.06; }
+.rsm-root .effort-slider[data-down="true"] .effort-knob { scale: 1.1; translate: -50% -50%; }
+
+/* Parallax layers advance only at the highest active tier. */
+.rsm-root .effort-parallax-far,
+.rsm-root .effort-parallax-near { position: absolute; inset: 0; will-change: transform; }
+.rsm-root .effort-parallax-far { transform: translate3d(calc(-10px * var(--ratio)), 0, 0); }
+.rsm-root .effort-parallax-near { transform: translate3d(calc(-24px * var(--ratio)), 0, 0); }
+.rsm-root .effort-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 660px;
+  height: 21px;
+  will-change: transform;
+}
+.rsm-root .effort-drift-far { animation: rsm-train-flow var(--dur-far) linear infinite; animation-play-state: paused; }
+.rsm-root .effort-drift-near { animation: rsm-train-flow var(--dur-near) linear infinite; animation-play-state: paused; }
+.rsm-root .effort-drift-stars-far { animation: rsm-train-flow var(--dur-stars-far) linear infinite; animation-play-state: paused; }
+.rsm-root .effort-drift-stars-near { animation: rsm-train-flow var(--dur-stars-near) linear infinite; animation-play-state: paused; }
+.rsm-root .effort[data-max="true"] :is(.effort-drift-far, .effort-drift-near, .effort-drift-stars-far, .effort-drift-stars-near) {
+  animation-play-state: running;
+}
+@keyframes rsm-train-flow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-220px, 0, 0); }
+}
+
+/* Night: layered mountain ridges and a moon whose phase follows the selected effort. */
+.rsm-root .effort-horizon em {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 50%;
+  animation: rsm-twinkle 2.2s ease-in-out infinite alternate;
+}
+@keyframes rsm-twinkle {
+  from { opacity: calc(0.14 + 0.14 * var(--ratio)); }
+  to { opacity: calc(0.36 + 0.64 * var(--ratio)); box-shadow: 0 0 4px rgba(255, 252, 232, calc(0.25 + 0.75 * var(--ratio))); }
+}
+.rsm-root .effort[data-sky="night"] .effort-paint { background: linear-gradient(180deg, #32467c, #7e7bb0 92%); }
+.rsm-root .effort[data-sky="night"] .effort-horizon {
+  background:
+    radial-gradient(circle at calc(12px + 198px * var(--ratio)) 50%, rgba(255, 243, 198, calc(0.08 + 0.24 * var(--ratio))), transparent 42%),
+    linear-gradient(180deg, rgba(10, 14, 52, calc(0.28 + 0.72 * var(--ratio))), rgba(44, 34, 108, calc(0.25 + 0.72 * var(--ratio))));
+}
+.rsm-root .effort[data-sky="night"] .effort-knob {
+  box-shadow:
+    0 2px 6px rgba(10, 16, 44, 0.34),
+    0 0 calc(2px + 11px * var(--ratio)) rgba(255, 240, 186, calc(0.06 + 0.48 * var(--ratio)));
+}
+
+/* Day: blue morning fading into golden hour, with drifting cloud banks. */
+.rsm-root .effort[data-sky="day"] .effort-paint {
+  background: linear-gradient(105deg, #689ef0 0%, #99c9fa 52%, #ffe0a8 100%);
+}
+.rsm-root .effort-golden-hour .effort-golden-wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at calc(16px + 190px * var(--ratio)) 52%, rgba(255, 232, 162, calc(0.32 + 0.52 * var(--ratio))), transparent 55%);
+}
+.rsm-root .effort-cloud-far { opacity: calc(0.68 - 0.18 * var(--ratio)); }
+.rsm-root .effort-cloud-near { opacity: calc(0.88 - 0.14 * var(--ratio)); top: 2px; }
+.rsm-root .effort[data-sky="day"] .effort-knob {
+  background: radial-gradient(circle at 50% 50%, #ffe694 0%, #fff4cc 36%, #ffffff 74%, #f8f9fc 100%);
+  box-shadow:
+    0 2px 6px rgba(28, 48, 86, 0.2),
+    0 0 0 0.5px rgba(28, 48, 86, 0.08),
+    0 0 calc(3px + 6px * var(--ratio)) rgba(255, 214, 112, calc(0.2 + 0.42 * var(--ratio)));
+}
+
+/* Settings row, following the appearance segmented control in the reference. */
+.rsm-settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+.rsm-settingTitle { min-width: 0; }
+.rsm-segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+}
+.rsm-segmentedOption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background 140ms, color 140ms;
+}
+.rsm-segmentedOption > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rsm-segmentedOption:has(input:checked) {
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 0 0 1px rgb(0 0 0 / 5%);
+}
+.rsm-settingRow[data-color="dark"] .rsm-segmentedOption:has(input:checked) {
+  background: #32323a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 26%);
+}
+.rsm-segmentedOption:has(input:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 70%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsm-root .sg-groups::before,
+  .rsm-root .effort *,
+  .rsm-root > .model-popover {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rsm-root .sg-option,
+  .rsm-segmentedOption {
+    transition: none !important;
+  }
+}

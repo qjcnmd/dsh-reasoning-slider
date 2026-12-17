@@ -1,9 +1,15 @@
 {
   "name": "reasoning-slider",
-  "version": "0.0.7",
-  "description": "Codex-style reasoning-effort slider embedded in the DSH model selector",
+  "version": "0.0.8",
+  "description": "Celestial glass model picker and reasoning-effort slider for the DSH composer",
   "type": "module",
   "main": "./lib/index.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/qjcnmd/dsh-reasoning-slider.git"
@@ -19,6 +25,11 @@
     "cordis.patch.yml",
     "README.md"
   ],
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
   "engines": {
     "node": ">=22.13.0"
   },
