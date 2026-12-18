@@ -48,25 +48,21 @@
   overflow: visible;
   background: transparent;
   color: inherit;
-  opacity: 0;
+  opacity: 1;
   transform: translateY(4px) scale(.97);
   transform-origin: bottom right;
-  transition: opacity 105ms cubic-bezier(0.4, 0, 1, 1),
-    transform 110ms cubic-bezier(0.4, 0, 1, 1),
+  transition: transform 110ms cubic-bezier(0.4, 0, 1, 1),
     display 110ms allow-discrete,
     overlay 110ms allow-discrete;
 }
 .rsm-root > .model-popover:popover-open {
-  opacity: 1;
   transform: translateY(0) scale(1);
-  transition: opacity 145ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 165ms cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 165ms cubic-bezier(0.16, 1, 0.3, 1),
     display 165ms allow-discrete,
     overlay 165ms allow-discrete;
 }
 @starting-style {
   .rsm-root > .model-popover:popover-open {
-    opacity: 0;
     transform: translateY(4px) scale(.97);
   }
 }
