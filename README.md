@@ -33,7 +33,7 @@ dsh plugin --profile web add reasoning-slider
 
 ## 兼容性
 
-`reasoning-slider@0.0.8` 面向 DSH 的 **Web 端**，要求 Node.js `22.13.0` 或更高版本。
+`reasoning-slider@0.0.9` 面向 DSH 的 **Web 端**，要求 Node.js `22.13.0` 或更高版本。
 
 ## 卸载
 

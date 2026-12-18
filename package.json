@@ -1,6 +1,6 @@
 {
   "name": "reasoning-slider",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Celestial glass model picker and reasoning-effort slider for the DSH composer",
   "type": "module",
   "main": "./lib/index.js",
