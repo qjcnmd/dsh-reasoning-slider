@@ -55,7 +55,6 @@ export type ThemeSnapshotLike = {
 
 export interface ModelPickerProps {
   directory: PickerDirectory
-  available: boolean
   locked?: boolean
   useTheme: <Selected>(selector: (snapshot: ThemeSnapshotLike) => Selected) => Selected
   subscribeConnectionReset: (listener: () => void) => () => void
@@ -101,7 +100,7 @@ function CheckIcon(): ReactNode {
 }
 
 export function ModelPicker({
-  directory, available, locked, useTheme, subscribeConnectionReset,
+  directory, locked, useTheme, subscribeConnectionReset,
 }: ModelPickerProps) {
   const preference = useSkyPreference()
   const colorScheme = useTheme(snapshot => snapshot.active.colorScheme === 'dark' ? 'dark' : 'light')
@@ -111,7 +110,6 @@ export function ModelPicker({
   const [open, setOpen] = useState(false)
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const popupId = useId()
-  const rootRef = useRef<HTMLDivElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const listWrap = useRef<HTMLDivElement>(null)
@@ -124,18 +122,17 @@ export function ModelPicker({
   }, [directory])
 
   const reload = () => {
-    if (!available) return
     void Promise.resolve(directory.load()).catch(() => {})
   }
 
   useEffect(() => {
-    if (available) reload()
-  }, [available, directory])
+    reload()
+  }, [directory])
 
   useEffect(() => subscribeConnectionReset(() => {
     directory.resetConnected?.()
     reload()
-  }), [directory, available, subscribeConnectionReset])
+  }), [directory, subscribeConnectionReset])
 
   const placePopover = (node: HTMLElement) => {
     const rect = trigger.current?.getBoundingClientRect()
@@ -198,6 +195,10 @@ export function ModelPicker({
       }
     }
   }, [open])
+
+  // Directory refreshes can recreate all groups after an effort change.
+  // Center the list only when opening or when its row order changes.
+  const rowOrder = JSON.stringify(state.groups.map(group => [group.id, ...group.models.map(model => model.id)]))
 
   // Sync the glass hover highlight, sliding selection pill, feathered scroll edges,
   // and inertial drag scrolling for the model list.
@@ -334,15 +335,12 @@ export function ModelPicker({
       delete root.dataset.ready
       delete root.dataset.over
     }
-  }, [open, state.groups])
+  }, [open, rowOrder])
 
   const current = state.current
-  let currentChoice: ModelChoice | null = null
-  for (const group of state.groups) {
-    for (const model of group.models) {
-      if (current && current.provider === group.id && current.model === model.id) currentChoice = { group, model }
-    }
-  }
+  const currentGroup = state.groups.find(group => group.id === current?.provider)
+  const currentModel = currentGroup?.models.find(model => model.id === current?.model)
+  const currentChoice = currentGroup && currentModel ? { group: currentGroup, model: currentModel } : null
 
   const selectedKey = currentChoice && current ? `${current.provider}\0${current.model}` : ''
   useEffect(() => { setPreviewIndex(null) }, [selectedKey, open])
@@ -351,8 +349,6 @@ export function ModelPicker({
     if (!open || !groupsRef.current) return
     syncChosenPill(groupsRef.current)
   }, [open, selectedKey])
-
-  if (!available) return null
 
   const reasoning = currentChoice?.model.reasoning
   const efforts = reasoning?.efforts ?? NO_EFFORTS
@@ -435,8 +431,8 @@ export function ModelPicker({
   const modelLabel = currentChoice ? (currentChoice.model.name ?? currentChoice.model.id) : '选择模型'
   const groups = state.groups
   const multipleProviders = groups.length > 1
-  const loadingEl = state.status === 'loading'
-    ? <div className="rsm-status">正在刷新模型列表…</div>
+  const loadingEl = groups.length === 0 && state.status === 'loading'
+    ? <div className="rsm-status">正在加载模型…</div>
     : null
   const errorEl = state.error !== null
     ? (
@@ -452,10 +448,9 @@ export function ModelPicker({
 
   return (
     <div
-      ref={rootRef}
       className="rsm-root"
+      data-color={colorScheme}
       onKeyDown={onRootKeyDown}
-      data-has-model={currentChoice !== null}
     >
       <button
         ref={trigger}
@@ -479,9 +474,9 @@ export function ModelPicker({
         popover="auto"
         className="model-popover"
         aria-hidden={!open}
-        data-open={open ? 'true' : 'false'}
+        inert={!open}
       >
-        <div className="sg-card" data-sky={sky} data-color={colorScheme}>
+        <div className="sg-card" data-sky={sky}>
           <div className="sg-menu" role="dialog" aria-label="模型与推理强度">
             {loadingEl}
             {errorEl}
@@ -502,8 +497,9 @@ export function ModelPicker({
                                 key={model.id}
                                 type="button"
                                 aria-pressed={isSelected}
-                                disabled={switchingDisabled}
-                                title={busy ? '对话进行中，暂不可切换模型' : (model.description ?? model.name ?? model.id)}
+                                disabled={locked}
+                                aria-disabled={switchingDisabled}
+                                title={busy ? '正在应用选择…' : (model.description ?? model.name ?? model.id)}
                                 className="sg-option"
                                 onClick={() => chooseModel({ group, model })}
                               >
@@ -520,12 +516,13 @@ export function ModelPicker({
               </div>
             </div>
             {emptyEl}
-            {currentChoice !== null && reasoning !== undefined && (
+            {currentChoice !== null && (
               <div className="sg-effortDivider">
                 <EffortSlider
                   variants={variants}
                   selectedIndex={sliderIndex}
-                  disabled={switchingDisabled}
+                  disabled={locked}
+                  busy={busy}
                   sky={sky}
                   onCommit={index => { void chooseEffort(index) }}
                 />

@@ -30,10 +30,11 @@ function PickerSeat({
 }: PickerSeatProps) {
   const directory = useMemo(() => modelDirectories.directoryFor(sessionId), [modelDirectories, sessionId])
   const available = sessions?.subagentAddress === undefined || sessions.subagentAddress(sessionId) === undefined
+  if (!available) return null
   return (
     <ModelPicker
+      key={sessionId}
       directory={directory}
-      available={available}
       locked={locked}
       useTheme={useTheme}
       subscribeConnectionReset={subscribeConnectionReset}
